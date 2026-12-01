@@ -313,6 +313,122 @@ async function runListReplies() {
   }
 }
 
+async function runMonitor() {
+  const me = await getProfile();
+  const recent = await threadsRequest(`/${me.id}/threads`, {
+    query: { fields: 'id,text,timestamp,permalink,media_type', limit: 10 },
+  });
+
+  const items = recent?.data ?? [];
+  let insightsPermitted = true;
+  let accountMetrics = {};
+
+  try {
+    const since = Math.floor(Date.now() / 1000) - 7 * 86400;
+    const until = Math.floor(Date.now() / 1000);
+    const acc = await threadsRequest(`/${me.id}/threads_insights`, {
+      query: {
+        metric: 'views,likes,replies,reposts,quotes,followers_count',
+        since,
+        until,
+      },
+    });
+    for (const m of acc?.data ?? []) {
+      const total =
+        m.total_value?.value ??
+        (Array.isArray(m.values)
+          ? m.values.reduce((sum, entry) => sum + (Number(entry?.value) || 0), 0)
+          : null);
+      accountMetrics[m.name] = total;
+    }
+  } catch (err) {
+    insightsPermitted = false;
+    console.log(`INSIGHTS_NOTE: ${err.message}`);
+  }
+
+  console.log(`=== Threads Monitor Report (@${me.username}) ===`);
+  if (insightsPermitted) {
+    console.log(`Account (7d): ${JSON.stringify(accountMetrics)}`);
+  } else {
+    console.log(
+      'Account insights unavailable with current token (add threads_manage_insights in Meta Developers + regenerate token to unlock views/reach metrics).',
+    );
+  }
+
+  const summaryRows = [];
+  const externalReplies = [];
+
+  for (const post of items) {
+    let metrics = null;
+    if (insightsPermitted) {
+      try {
+        const res = await threadsRequest(`/${post.id}/insights`, {
+          query: { metric: 'views,likes,replies,reposts,quotes,shares' },
+        });
+        metrics = {};
+        for (const m of res?.data ?? []) {
+          metrics[m.name] = m.values?.[0]?.value ?? m.total_value?.value ?? 0;
+        }
+      } catch {
+        metrics = null;
+      }
+    }
+
+    let postExternalReplies = [];
+    try {
+      const rep = await threadsRequest(`/${post.id}/replies`, {
+        query: { fields: 'id,text,username,timestamp,permalink' },
+      });
+      postExternalReplies = (rep?.data ?? []).filter(
+        (r) => (r.username ?? '').toLowerCase() !== (me.username ?? '').toLowerCase(),
+      );
+      for (const r of postExternalReplies) {
+        externalReplies.push({ postId: post.id, postUrl: post.permalink ?? '', ...r });
+      }
+    } catch {
+      // ignore per-post reply fetch error
+    }
+
+    const preview = (post.text ?? '').replace(/\s+/g, ' ').slice(0, 72);
+    const metricLine = metrics
+      ? `views=${metrics.views ?? 0} likes=${metrics.likes ?? 0} replies=${metrics.replies ?? 0} reposts=${metrics.reposts ?? 0} quotes=${metrics.quotes ?? 0} shares=${metrics.shares ?? 0}`
+      : 'insights=requires threads_manage_insights';
+
+    console.log(
+      `\nPOST ${post.id} | ${post.permalink ?? ''}\n  "${preview}..."\n  ${metricLine} | external_replies=${postExternalReplies.length}`,
+    );
+
+    summaryRows.push(
+      `| [${post.id}](${post.permalink ?? '#'}) | ${preview.replace(/\|/g, '\\|')} | ${metrics?.views ?? '—'} | ${metrics?.likes ?? '—'} | ${postExternalReplies.length} | ${metrics?.reposts ?? '—'} |`,
+    );
+  }
+
+  console.log(`\n=== External Replies Needing Attention (${externalReplies.length}) ===`);
+  if (externalReplies.length === 0) {
+    console.log('  (none yet)');
+  } else {
+    for (const r of externalReplies) {
+      console.log(
+        `  REPLY [${r.id}] @${r.username} (${r.timestamp}) on ${r.postUrl}: ${(r.text ?? '').replace(/\s+/g, ' ')}`,
+      );
+    }
+  }
+
+  writeSummary(
+    [
+      `### Threads Monitor (\`@${me.username}\`)`,
+      insightsPermitted
+        ? `- **7-day account totals**: \`${JSON.stringify(accountMetrics)}\``
+        : '- **Insights**: Requires `threads_manage_insights` permission on token',
+      `- **External replies detected**: **${externalReplies.length}**`,
+      '',
+      '| Post | Preview | Views | Likes | Ext. Replies | Reposts |',
+      '| :--- | :--- | ---: | ---: | ---: | ---: |',
+      ...summaryRows,
+    ].join('\n'),
+  );
+}
+
 async function main() {
   switch (mode) {
     case 'verify':
@@ -328,9 +444,12 @@ async function main() {
     case 'list_replies':
       await runListReplies();
       break;
+    case 'monitor':
+      await runMonitor();
+      break;
     default:
       throw new Error(
-        `Unknown THREADS_MODE="${mode}". Use: verify | publish_post | publish_thread | list_replies | reply`,
+        `Unknown THREADS_MODE="${mode}". Use: verify | publish_post | publish_thread | list_replies | monitor | reply`,
       );
   }
 }
