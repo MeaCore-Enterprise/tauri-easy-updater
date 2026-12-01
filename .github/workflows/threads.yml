@@ -1,0 +1,66 @@
+name: Threads Social Publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Action to run (verify | publish_post | publish_thread | list_replies | reply)'
+        required: true
+        default: 'verify'
+        type: choice
+        options:
+          - verify
+          - publish_post
+          - publish_thread
+          - list_replies
+          - reply
+      text:
+        description: 'Post or reply text (max 500 chars; used in publish_post / reply)'
+        required: false
+        default: ''
+        type: string
+      image_url:
+        description: 'Optional HTTPS image URL (used in publish_post)'
+        required: false
+        default: ''
+        type: string
+      posts_json:
+        description: 'JSON array of posts for publish_thread: [{"text":"...","image_url":"..."},{"text":"..."}]'
+        required: false
+        default: ''
+        type: string
+      reply_to_id:
+        description: 'Target Threads post ID to reply to (used in reply)'
+        required: false
+        default: ''
+        type: string
+      dry_run:
+        description: 'Validate everything without publishing to Threads'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  threads:
+    name: Meta Threads API (${{ inputs.mode }})
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Execute Threads action
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          THREADS_MODE: ${{ inputs.mode }}
+          THREADS_TEXT: ${{ inputs.text }}
+          THREADS_IMAGE_URL: ${{ inputs.image_url }}
+          THREADS_POSTS_JSON: ${{ inputs.posts_json }}
+          THREADS_REPLY_TO_ID: ${{ inputs.reply_to_id }}
+          THREADS_DRY_RUN: ${{ inputs.dry_run }}
+        run: node scripts/threads.mjs
