@@ -109,4 +109,4 @@ jobs:
         uses: rustsec/audit-check@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          cargo-lock-path: crates/tauri-easy-updater/Cargo.lock
+          working-directory: crates/tauri-easy-updater
