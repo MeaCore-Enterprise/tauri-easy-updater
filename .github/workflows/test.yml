@@ -67,6 +67,9 @@ jobs:
   rust-ci:
     name: Rust Tauri v2 Plugin
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v4
 
@@ -110,3 +113,5 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           working-directory: crates/tauri-easy-updater
+          # Transitive via upstream tauri-utils -> plist (macOS bundle tooling only, unreachable at runtime).
+          ignore: RUSTSEC-2026-0194,RUSTSEC-2026-0195
