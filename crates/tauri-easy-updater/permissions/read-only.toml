@@ -1,0 +1,7 @@
+[[set]]
+identifier = "read-only"
+description = "Allows checking for updates and querying platform info without downloading, installing, or opening URLs"
+permissions = [
+  "allow-check-update",
+  "allow-get-platform",
+]

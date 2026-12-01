@@ -1,41 +1,49 @@
 # @meacore/tauri-easy-updater
 
-Hassle-free auto-updates for Tauri apps. No signing keys required.
+Framework-agnostic TypeScript SDK + optional `/react` hooks and accessible UI components for `tauri-easy-updater` v1.0 (Tauri v2).
 
 ## Installation
 
 ```bash
-npm install @meacore/tauri-easy-updater
+pnpm add @meacore/tauri-easy-updater
 ```
 
-## Usage
+## Entry Points
+
+- `@meacore/tauri-easy-updater` — Zero-React core (`UpdaterClient`, `createGitHubProvider`, `createHttpProvider`, `createS3Provider`, SemVer 2.0.0 & security utilities). Compatible with Vanilla JS, Vue, Svelte, Solid, Angular, and React.
+- `@meacore/tauri-easy-updater/react` — React 18+ hooks (`useUpdater`, `useUpdateChecker`) and accessible UI (`UpdateBanner`, `UpdateModal`) with built-in English & Spanish i18n, live download progress bars, cancel/retry controls, and mandatory update locking.
+
+## Quick Example (React)
 
 ```tsx
-import {
-  useUpdateChecker,
-  UpdateBanner,
-  createGitHubProvider,
-} from '@meacore/tauri-easy-updater';
+import { useUpdater, UpdateModal } from '@meacore/tauri-easy-updater/react';
 
-function App() {
-  const { updateInfo, dismiss } = useUpdateChecker({
-    currentVersion: '1.0.0',
-    provider: createGitHubProvider({ owner: 'myuser', repo: 'myapp' }),
-  });
+export function UpdaterOverlay() {
+  const { updateInfo, status, progress, error, isDismissed, applyUpdate, cancelDownload, dismiss } =
+    useUpdater({ mode: 'hybrid' });
+
+  if (!updateInfo?.hasUpdate || isDismissed) return null;
 
   return (
-    <>
-      {updateInfo?.hasUpdate && (
-        <UpdateBanner updateInfo={updateInfo} onDismiss={dismiss} />
-      )}
-    </>
+    <UpdateModal
+      appName="MyApp"
+      updateInfo={updateInfo}
+      status={status}
+      progress={progress}
+      error={error}
+      onUpdate={() => applyUpdate()}
+      onCancel={cancelDownload}
+      onDismiss={dismiss}
+      locale="en"
+    />
   );
 }
 ```
 
-## Documentation
+## Full Documentation
 
-See the full documentation at https://github.com/keylertamayo/tauri-easy-updater
+- English: https://github.com/MeaCore-Enterprise/tauri-easy-updater/blob/main/docs/frontend-sdk.md
+- Español: https://github.com/MeaCore-Enterprise/tauri-easy-updater/blob/main/docs/es/sdk-frontend.md
 
 ## License
 

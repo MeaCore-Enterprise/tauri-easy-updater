@@ -1,19 +1,39 @@
 [package]
 name = "tauri-easy-updater"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
-description = "Hassle-free auto-updates for Tauri apps. No signing keys required."
+rust-version = "1.77"
+links = "tauri-plugin-easy-updater"
+description = "Secure, hassle-free auto-updates for Tauri v2 apps. Hardened keyless mode with optional Ed25519 signatures."
 authors = ["Keyler Tamayo <keylertamayo@gmail.com>"]
 license = "MIT"
-repository = "https://github.com/keylertamayo/tauri-easy-updater"
-keywords = ["tauri", "updater", "auto-update", "plugin"]
+repository = "https://github.com/MeaCore-Enterprise/tauri-easy-updater"
+homepage = "https://github.com/MeaCore-Enterprise/tauri-easy-updater"
+keywords = ["tauri", "tauri-plugin", "updater", "auto-update", "security"]
 categories = ["gui", "web-programming"]
 readme = "README.md"
 
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
+
 [dependencies]
-tauri = { version = "1", features = [] }
+base64 = "0.22"
+ed25519-dalek = { version = "2", features = ["std"] }
+futures-util = "0.3"
+hex = "0.4"
+open = "5"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+semver = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-reqwest = { version = "0.11", features = ["blocking", "json", "rustls-tls"], default-features = false }
-semver = "1"
+sha2 = "0.10"
+subtle = "2"
+tauri = { version = "2", features = [] }
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "sync", "time"] }
+url = "2"
+uuid = { version = "1", features = ["v4"] }
 
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }

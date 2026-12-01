@@ -6,7 +6,7 @@ export default defineConfig({
   dts: true,
   sourcemap: true,
   clean: true,
-  target: 'es2020',
+  target: 'node20',
   splitting: false,
   minify: false,
   outExtension({ format }) {
@@ -14,7 +14,6 @@ export default defineConfig({
     return { js: '.mjs' };
   },
   banner: {
-    js: '#!/usr/bin/env node'
-  }
+    js: '#!/usr/bin/env node',
+  },
 });
-

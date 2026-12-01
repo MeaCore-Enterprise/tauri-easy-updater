@@ -1,21 +1,26 @@
-use reqwest::blocking::Client;
-use reqwest::Url;
+use std::collections::HashMap;
 
+use crate::error::{UpdaterError, UpdaterResult};
+use crate::network::NetworkClient;
+use crate::providers::parse_and_verify_manifest;
 use crate::types::UpdateManifest;
 
-pub fn fetch_manifest(manifest_url: &str) -> Result<UpdateManifest, String> {
-    let url = Url::parse(manifest_url).map_err(|e| e.to_string())?;
-    let client = Client::builder()
-        .user_agent("tauri-easy-updater")
-        .build()
-        .map_err(|e| e.to_string())?;
+/// Fetches and validates an update manifest from a direct HTTP(S) URL.
+pub async fn fetch_manifest(
+    network: &NetworkClient,
+    manifest_url: &str,
+    headers: Option<&HashMap<String, String>>,
+) -> UpdaterResult<(UpdateManifest, bool)> {
+    let policy = network.policy();
+    let (status, bytes, _final_url) = network
+        .get_bounded_bytes(manifest_url, headers, None, policy.max_manifest_bytes)
+        .await?;
 
-    let resp = client.get(url).send().map_err(|e| e.to_string())?;
-    if !resp.status().is_success() {
-        return Err(format!("HTTP error: {}", resp.status()));
+    if !status.is_success() {
+        return Err(UpdaterError::NetworkError(format!(
+            "Manifest endpoint returned HTTP {status}"
+        )));
     }
 
-    resp.json::<UpdateManifest>()
-        .map_err(|e| format!("Failed to parse manifest: {e}"))
+    parse_and_verify_manifest(&bytes, policy.public_key)
 }
-

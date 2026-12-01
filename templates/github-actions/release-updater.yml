@@ -1,0 +1,119 @@
+# Copy this file to `.github/workflows/release-updater.yml` in your Tauri v2 project.
+# Required secret (optional, only if you enable Ed25519 signing):
+#   - TAURI_EU_PRIVATE_KEY (output of `npx @meacore/tauri-easy-updater-cli keygen`)
+# Optional variable:
+#   - TAURI_EU_PUBLIC_KEY  (output of `npx @meacore/tauri-easy-updater-cli keygen`)
+
+name: Release Tauri App with Easy Updater
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-tauri:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ubuntu-24.04
+            args: ""
+          - platform: macos-latest
+            args: "--target universal-apple-darwin"
+          - platform: windows-latest
+            args: ""
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Install Linux Tauri v2 dependencies
+        if: matrix.platform == 'ubuntu-24.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build Tauri v2 app
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "Release ${{ github.ref_name }}"
+          releaseBody: "See release notes below."
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
+
+      - name: Upload bundle artifacts for manifest generation
+        uses: actions/upload-artifact@v4
+        with:
+          name: tauri-bundles-${{ matrix.platform }}
+          path: src-tauri/target/**/release/bundle/**
+          if-no-files-found: error
+
+  publish-manifest:
+    needs: build-tauri
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download all platform bundles
+        uses: actions/download-artifact@v4
+        with:
+          path: ./release-bundles
+
+      - name: Generate, hash (SHA-256), and optionally sign manifest
+        env:
+          TAURI_EU_PRIVATE_KEY: ${{ secrets.TAURI_EU_PRIVATE_KEY }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          npx --yes @meacore/tauri-easy-updater-cli generate-manifest \
+            --version "$VERSION" \
+            --artifacts-dir ./release-bundles \
+            --base-url "https://github.com/${{ github.repository }}/releases/download/${TAG}" \
+            --channel stable \
+            --output ./update-manifest.json
+
+      - name: Validate manifest integrity and signature
+        env:
+          TAURI_EU_PUBLIC_KEY: ${{ vars.TAURI_EU_PUBLIC_KEY }}
+        run: |
+          npx --yes @meacore/tauri-easy-updater-cli validate \
+            --manifest ./update-manifest.json \
+            --artifacts-dir ./release-bundles \
+            --strict
+
+      - name: Publish update-manifest.json to GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npx --yes @meacore/tauri-easy-updater-cli publish \
+            --manifest ./update-manifest.json \
+            --repo "${{ github.repository }}" \
+            --tag "${GITHUB_REF_NAME}" \
+            --overwrite

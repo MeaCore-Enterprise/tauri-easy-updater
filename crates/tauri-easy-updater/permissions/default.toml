@@ -1,0 +1,10 @@
+[default]
+description = "Default permissions for tauri-easy-updater (enables all update commands)"
+permissions = [
+  "allow-check-update",
+  "allow-download-update",
+  "allow-cancel-download",
+  "allow-install-update",
+  "allow-open-url",
+  "allow-get-platform",
+]

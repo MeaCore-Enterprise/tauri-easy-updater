@@ -1,28 +1,37 @@
 {
   "name": "tauri-easy-updater-monorepo",
   "private": true,
-  "version": "0.1.0",
-  "description": "Monorepo for tauri-easy-updater core library, CLI, and Tauri plugin.",
-  "repository": "https://github.com/keylertamayo/tauri-easy-updater",
+  "version": "1.0.0",
+  "description": "Secure, hassle-free auto-updates for Tauri v2 apps. Hardened keyless mode with optional Ed25519 signatures.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MeaCore-Enterprise/tauri-easy-updater.git"
+  },
+  "homepage": "https://github.com/MeaCore-Enterprise/tauri-easy-updater#readme",
+  "bugs": {
+    "url": "https://github.com/MeaCore-Enterprise/tauri-easy-updater/issues"
+  },
   "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "build": "pnpm -r build"
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "format:check": "prettier --check \"packages/**/*.{ts,tsx,json}\" \"*.{json,mjs}\"",
+    "rust:check": "cargo fmt --manifest-path crates/tauri-easy-updater/Cargo.toml --check && cargo clippy --manifest-path crates/tauri-easy-updater/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path crates/tauri-easy-updater/Cargo.toml --all-targets"
   },
   "devDependencies": {
-    "@eslint/js": "^9.0.0",
-    "@types/node": "^22.0.0",
-    "eslint": "^9.0.0",
-    "eslint-config-prettier": "^9.0.0",
-    "eslint-plugin-react-hooks": "^5.0.0",
-    "prettier": "^3.0.0",
-    "typescript": "^5.6.0",
-    "typescript-eslint": "^8.0.0"
-  },
-  "workspaces": [
-    "packages/*",
-    "crates/*"
-  ]
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.19.0",
+    "vitest": "^5.1.2"
+  }
 }
-

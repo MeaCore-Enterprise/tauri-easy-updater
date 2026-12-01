@@ -1,45 +1,89 @@
-import type { UpdateManifest, UpdateProvider } from '../types';
+import type {
+  InstallerFormat,
+  UpdateChannel,
+  UpdateManifest,
+  UpdateProvider,
+} from '../types';
+import { UpdaterError } from '../types';
+import {
+  assertSafeRemoteUrl,
+  fetchWithTimeout,
+  validateManifest,
+} from '../utils/security';
 
 export interface HttpProviderConfig {
   manifestUrl: string;
   headers?: Record<string, string>;
+  channel?: UpdateChannel;
+  preferredFormat?: InstallerFormat;
+  /**
+   * Allow plain `http://` URLs for local development only.
+   * @default false
+   */
+  allowInsecureHttp?: boolean;
+  /**
+   * Timeout in milliseconds for pure-JS fallback fetches.
+   * @default 15000
+   */
+  timeoutMs?: number;
 }
 
 /**
- * Creates a generic HTTP(S) update provider backed by a direct manifest URL.
+ * Creates a generic HTTPS update provider backed by a direct JSON manifest URL.
+ * Forwards `headers`, `channel`, and `preferredFormat` to the Rust plugin.
  */
 export function createHttpProvider(config: HttpProviderConfig): UpdateProvider {
-  const { manifestUrl, headers } = config;
+  const {
+    manifestUrl,
+    headers,
+    channel,
+    preferredFormat,
+    allowInsecureHttp = false,
+    timeoutMs = 15_000,
+  } = config;
 
-  const provider: UpdateProvider & {
-    __tauriParams?: {
-      manifest_url: string;
-    };
-  } = {
+  assertSafeRemoteUrl(manifestUrl, allowInsecureHttp);
+
+  const sortedHeaders = headers
+    ? Object.keys(headers)
+        .sort()
+        .map((k) => [k, headers[k]])
+    : [];
+
+  const fingerprint = JSON.stringify([
+    'http',
+    manifestUrl,
+    sortedHeaders,
+    channel ?? null,
+    preferredFormat ?? null,
+    allowInsecureHttp,
+  ]);
+
+  return {
     type: 'http',
+    fingerprint,
+    tauriParams: {
+      manifestUrl,
+      headers,
+      channel,
+      preferredFormat,
+    },
     async fetchManifest(): Promise<UpdateManifest> {
-      const init: RequestInit = {
-        method: 'GET',
-        headers
-      };
+      const res = await fetchWithTimeout(
+        manifestUrl,
+        {
+          method: 'GET',
+          headers,
+        },
+        timeoutMs,
+      );
 
-      try {
-        const res = await fetch(manifestUrl, init);
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        const data = (await res.json()) as UpdateManifest;
-        return data;
-      } catch (error) {
-        // Network or parsing errors should be surfaced to the caller,
-        // but not crash the app; the hook will treat them as non-fatal.
-        throw error instanceof Error ? error : new Error('Failed to fetch update manifest');
+      if (!res.ok) {
+        throw new UpdaterError('NETWORK_ERROR', `Manifest endpoint returned HTTP ${res.status}`);
       }
-    }
+
+      const json: unknown = await res.json();
+      return validateManifest(json, allowInsecureHttp);
+    },
   };
-
-  provider.__tauriParams = { manifest_url: manifestUrl };
-
-  return provider;
 }
-

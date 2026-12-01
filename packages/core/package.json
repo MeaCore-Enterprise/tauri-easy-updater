@@ -1,9 +1,27 @@
 {
   "name": "@meacore/tauri-easy-updater",
-  "version": "0.1.0",
-  "description": "Hassle-free auto-updates for Tauri apps. No signing keys required.",
+  "version": "1.0.0",
+  "description": "Secure, hassle-free auto-updates for Tauri v2 apps. Framework-agnostic TypeScript core + optional React hooks and accessible UI.",
   "author": "Keyler Tamayo <keylertamayo@gmail.com>",
-  "keywords": ["tauri", "updater", "auto-update", "rust", "electron-alternative"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MeaCore-Enterprise/tauri-easy-updater.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/MeaCore-Enterprise/tauri-easy-updater#readme",
+  "bugs": {
+    "url": "https://github.com/MeaCore-Enterprise/tauri-easy-updater/issues"
+  },
+  "keywords": [
+    "tauri",
+    "tauri-v2",
+    "updater",
+    "auto-update",
+    "rust",
+    "react",
+    "ed25519",
+    "security"
+  ],
   "files": ["dist", "README.md", "LICENSE"],
   "publishConfig": {
     "access": "public"
@@ -11,24 +29,49 @@
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.mjs",
+      "require": "./dist/react/index.js"
+    }
+  },
   "sideEffects": false,
   "license": "MIT",
   "peerDependencies": {
-    "react": ">=16.8.0",
-    "@tauri-apps/api": ">=1.0.0"
+    "@tauri-apps/api": "^2.0.0",
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tauri-apps/api": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
   },
   "dependencies": {},
   "devDependencies": {
-    "@tauri-apps/api": "^1.0.0",
-    "@types/react": "^18.3.0",
+    "@tauri-apps/api": "^2.2.0",
+    "@testing-library/react": "^16.1.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "jsdom": "^25.0.1",
     "react": "^18.3.1",
-    "tsup": "^8.0.0",
-    "typescript": "^5.6.0"
+    "react-dom": "^18.3.1",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint \"src/**/*.{ts,tsx}\""
+    "lint": "eslint \"src/**/*.{ts,tsx}\"",
+    "test": "vitest run"
   }
 }
-
