@@ -173,6 +173,19 @@ Para automatizar releases completos en GitHub Actions, copia [templates/github-a
 - [Política de Seguridad (`SECURITY.md`)](SECURITY.md)
 - [Registro de cambios (`CHANGELOG.md`)](CHANGELOG.md)
 
+## Sitio Web y Portal de Documentación (Cloudflare Pages)
+
+El monorepo incluye el portal web oficial bilingüe (`EN / ES`) con playground interactivo en [`apps/web`](apps/web), alimentado directamente desde los archivos Markdown de este repositorio.
+
+Para desplegarlo en **Cloudflare Pages** (**Workers & Pages → Create → Pages → Connect to Git**):
+
+- **Build command**: `pnpm web:build`
+- **Build output directory**: `apps/web/dist`
+- **Directorio raíz**: `/`
+- **Variables de entorno**: `NODE_VERSION = 22` y `PNPM_VERSION = 12.21.0`
+
+Los headers de seguridad (`apps/web/public/_headers`) y redirecciones SPA (`apps/web/public/_redirects`) se empaquetan automáticamente en `apps/web/dist`.
+
 ## Licencia
 
 MIT — ver [LICENSE](packages/core/LICENSE).

@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   js-ts-ci:
-    name: TypeScript SDK & CLI
+    name: TypeScript SDK, CLI & Web Portal
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +27,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build core SDK (workspace dependency)
+        run: pnpm --filter @meacore/tauri-easy-updater build
+
       - name: Lint
         run: pnpm lint
 
@@ -36,8 +39,15 @@ jobs:
       - name: Run Vitest test suite
         run: pnpm test
 
-      - name: Build packages
+      - name: Build packages & Cloudflare Pages site
         run: pnpm build
+
+      - name: Verify Cloudflare Pages static bundle
+        run: |
+          set -euo pipefail
+          for f in index.html _headers _redirects logo.svg favicon.svg og-image.png theme-init.js robots.txt sitemap.xml; do
+            test -s "apps/web/dist/$f" || { echo "Missing or empty apps/web/dist/$f"; exit 1; }
+          done
 
       - name: Security audit (high & critical)
         run: pnpm audit --audit-level=high

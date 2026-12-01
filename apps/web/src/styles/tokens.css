@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Design Tokens — Technical Editorial System (Dark Graphite + Warm Paper)
+   ========================================================================== */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #0c0e11;
+  --bg-subtle: #111419;
+  --surface: #14181e;
+  --surface-elevated: #1b2028;
+  --surface-code: #0f1216;
+  --surface-hover: #212731;
+  --backdrop: rgba(8, 10, 13, 0.72);
+
+  /* Ink / Text */
+  --text: #f3f4f6;
+  --text-secondary: #b4bcc8;
+  --text-muted: #7f8998;
+  --text-inverse: #0c0e11;
+
+  /* Hairline Borders */
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+
+  /* Brand Accents (Rust Amber-Copper & Verified Emerald) */
+  --accent: #ea7c2b;
+  --accent-hover: #f29147;
+  --accent-soft: rgba(234, 124, 43, 0.12);
+  --accent-text: #f49b57;
+
+  --verified: #10b981;
+  --verified-soft: rgba(16, 185, 129, 0.12);
+  --verified-text: #34d399;
+
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --danger-text: #f87171;
+
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.11);
+  --info-text: #7dd3fc;
+
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.12);
+  --warning-text: #fbbf24;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 28px -8px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.72);
+
+  /* Syntax Highlighting (Dark Graphite Editorial) */
+  --code-text: #e6ebf2;
+  --code-comment: #6e7a8a;
+  --code-keyword: #f49b57;
+  --code-string: #6ee7b7;
+  --code-function: #93c5fd;
+  --code-number: #fcd34d;
+  --code-operator: #cbd5e1;
+  --code-punctuation: #94a3b8;
+  --code-property: #fda4af;
+
+  /* Typography */
+  --font-display:
+    'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Layout */
+  --max-width: 1200px;
+  --header-height: 64px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces — Warm Editorial Paper */
+  --bg: #f8f7f4;
+  --bg-subtle: #f1efe9;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-code: #f3f1ec;
+  --surface-hover: #eae7df;
+  --backdrop: rgba(15, 18, 24, 0.45);
+
+  /* Ink / Text */
+  --text: #13161b;
+  --text-secondary: #3f4754;
+  --text-muted: #646e7d;
+  --text-inverse: #ffffff;
+
+  /* Hairline Borders */
+  --border: rgba(19, 22, 27, 0.1);
+  --border-strong: rgba(19, 22, 27, 0.2);
+  --border-subtle: rgba(19, 22, 27, 0.06);
+
+  /* Brand Accents — WCAG AA Calibrated for Light Paper */
+  --accent: #c85c12;
+  --accent-hover: #ad4d0b;
+  --accent-soft: rgba(200, 92, 18, 0.09);
+  --accent-text: #b4500c;
+
+  --verified: #047857;
+  --verified-soft: rgba(4, 120, 87, 0.09);
+  --verified-text: #065f46;
+
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.08);
+  --danger-text: #b91c1c;
+
+  --info: #0284c7;
+  --info-soft: rgba(2, 132, 199, 0.08);
+  --info-text: #0369a1;
+
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.09);
+  --warning-text: #92400e;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(19, 22, 27, 0.05);
+  --shadow-md: 0 10px 24px -8px rgba(19, 22, 27, 0.08);
+  --shadow-lg: 0 22px 44px -12px rgba(19, 22, 27, 0.14);
+
+  /* Syntax Highlighting (Warm Paper Editorial) */
+  --code-text: #1e242c;
+  --code-comment: #76808f;
+  --code-keyword: #b4500c;
+  --code-string: #047857;
+  --code-function: #1d4ed8;
+  --code-number: #9a3412;
+  --code-operator: #475569;
+  --code-punctuation: #64748b;
+  --code-property: #9f1239;
+}

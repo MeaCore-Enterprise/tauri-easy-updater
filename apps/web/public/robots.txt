@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tauri-easy-updater.pages.dev/sitemap.xml

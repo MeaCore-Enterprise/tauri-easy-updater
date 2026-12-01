@@ -184,6 +184,18 @@ Want fully automated CI releases? Copy [templates/github-actions/release-updater
 | `crates/tauri-easy-updater` | [crates.io (`tauri-easy-updater`)](crates/tauri-easy-updater/README.md) | Hardened Tauri v2 Rust plugin |
 | `packages/core` | [npm (`@meacore/tauri-easy-updater`)](packages/core/README.md) | Framework-agnostic TypeScript SDK + `/react` |
 | `packages/cli` | [npm (`@meacore/tauri-easy-updater-cli`)](packages/cli/README.md) | `tauri-eu` manifest, keygen, signing & publishing CLI |
+| `apps/web` | Private (Cloudflare Pages) | Official bilingual (`EN / ES`) website, live playground & docs portal |
+
+### Deploying the Docs Website to Cloudflare Pages
+
+Connect this repository in **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**:
+
+- **Build command**: `pnpm web:build`
+- **Build output directory**: `apps/web/dist`
+- **Root directory**: `/`
+- **Environment variables**: `NODE_VERSION = 22` and `PNPM_VERSION = 12.21.0`
+
+Security headers (`apps/web/public/_headers`) and SPA rewrites (`apps/web/public/_redirects`) are bundled automatically into `apps/web/dist`.
 
 ## License
 

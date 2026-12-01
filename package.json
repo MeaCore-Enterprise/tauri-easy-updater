@@ -20,7 +20,9 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "build": "pnpm -r build",
-    "format:check": "prettier --check \"packages/**/*.{ts,tsx,json}\" \"*.{json,mjs}\"",
+    "web:dev": "pnpm --filter @meacore/tauri-easy-updater-web dev",
+    "web:build": "pnpm --filter @meacore/tauri-easy-updater build && pnpm --filter @meacore/tauri-easy-updater-web build",
+    "format:check": "prettier --check \"packages/**/*.{ts,tsx,json}\" \"apps/web/**/*.{ts,tsx,json}\" \"*.{json,mjs}\"",
     "rust:check": "cargo fmt --manifest-path crates/tauri-easy-updater/Cargo.toml --check && cargo clippy --manifest-path crates/tauri-easy-updater/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path crates/tauri-easy-updater/Cargo.toml --all-targets"
   },
   "devDependencies": {

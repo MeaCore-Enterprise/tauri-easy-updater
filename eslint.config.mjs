@@ -8,7 +8,7 @@ export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['packages/core/**/*.{ts,tsx}', 'packages/cli/**/*.ts'],
+    files: ['packages/core/**/*.{ts,tsx}', 'packages/cli/**/*.ts', 'apps/web/**/*.{ts,tsx}'],
     plugins: {
       'react-hooks': reactHooks,
     },

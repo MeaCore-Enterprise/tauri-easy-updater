@@ -1,0 +1,69 @@
+name: Deploy Website to Cloudflare Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'docs/**'
+      - 'packages/core/**'
+      - 'SECURITY.md'
+      - 'CHANGELOG.md'
+      - 'pnpm-lock.yaml'
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy-pages:
+    name: Cloudflare Pages Deploy
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check Cloudflare Pages secrets
+        id: cf-creds
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set. Skipping API deploy (recommended: connect the repository directly in Cloudflare Pages Dashboard, or configure both secrets to deploy via GitHub Actions)."
+          fi
+
+      - name: Checkout repository
+        if: steps.cf-creds.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        if: steps.cf-creds.outputs.configured == 'true'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        if: steps.cf-creds.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        if: steps.cf-creds.outputs.configured == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Build SDK and Web Portal
+        if: steps.cf-creds.outputs.configured == 'true'
+        run: pnpm web:build
+
+      - name: Publish apps/web/dist to Cloudflare Pages
+        if: steps.cf-creds.outputs.configured == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/web
+          command: pages deploy dist --project-name=tauri-easy-updater

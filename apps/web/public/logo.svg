@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="tauri-easy-updater logo">
+  <defs>
+    <linearGradient id="teu-copper" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f59a4a" />
+      <stop offset="55%" stop-color="#ea7c2b" />
+      <stop offset="100%" stop-color="#c95d14" />
+    </linearGradient>
+    <linearGradient id="teu-emerald" x1="44" y1="12" x2="56" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+  </defs>
+  <!-- Open architectural hexagonal shield -->
+  <path
+    d="M42.5 13.6L32 7.5L11.5 19.3V44.7L32 56.5L52.5 44.7V30.5"
+    stroke="url(#teu-copper)"
+    stroke-width="4.5"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+  />
+  <!-- Integrated upward update arrow -->
+  <path
+    d="M32 52V22.5"
+    stroke="url(#teu-copper)"
+    stroke-width="4.5"
+    stroke-linecap="square"
+  />
+  <path
+    d="M21.5 32.5L32 21.5L42.5 32.5"
+    stroke="url(#teu-copper)"
+    stroke-width="4.5"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+  />
+  <!-- Verified integrity emerald beacon -->
+  <circle cx="51" cy="18.5" r="5.5" fill="url(#teu-emerald)" />
+</svg>
