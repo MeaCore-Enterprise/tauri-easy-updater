@@ -366,7 +366,7 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
       documentation: 'Documentation',
       packages: 'Packages',
       resources: 'Resources',
-      licenseNote: 'MIT Licensed · Built by MeaCore Enterprise · Ready for Cloudflare Pages.',
+      licenseNote: 'MIT Licensed · Built by MeaCore Enterprise.',
     },
   },
   es: {
@@ -590,8 +590,7 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
       documentation: 'Documentación',
       packages: 'Paquetes',
       resources: 'Recursos',
-      licenseNote:
-        'Licencia MIT · Desarrollado por MeaCore Enterprise · Listo para Cloudflare Pages.',
+      licenseNote: 'Licencia MIT · Desarrollado por MeaCore Enterprise.',
     },
   },
 };
