@@ -147,13 +147,14 @@ function stripInlineMarkdown(text: string): string {
 
 export function extractPlainText(markdown: string): string {
   return markdown
-    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/```[a-z0-9_-]*\n?/gi, ' ')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s*(\[![A-Z]+\])?/gm, '')
-    .replace(/[*_~|>-]+/g, ' ')
+    .replace(/(^|\s)_+|_+(\s|$)/g, ' ')
+    .replace(/[*~|>-]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }

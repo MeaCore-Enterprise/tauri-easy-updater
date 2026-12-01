@@ -5,7 +5,9 @@
 
 [![CI](https://github.com/MeaCore-Enterprise/tauri-easy-updater/actions/workflows/test.yml/badge.svg)](https://github.com/MeaCore-Enterprise/tauri-easy-updater/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Docs & Playground](https://img.shields.io/badge/Docs%20%26%20Playground-tauri--easy--updater.pages.dev-ea7c2b)](https://tauri-easy-updater.pages.dev/)
 
+🌐 **Official Website, Live Playground & Full Docs (`EN / ES`)**: [https://tauri-easy-updater.pages.dev/](https://tauri-easy-updater.pages.dev/)  
 🇪🇸 **¿Prefieres español?** Lee la documentación completa en [README.es.md](README.es.md) y [docs/es/](docs/es/primeros-pasos.md).
 
 ---

@@ -112,6 +112,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [theme]);
 
+  useEffect(() => {
+    const base = 'https://tauri-easy-updater.pages.dev';
+    const canonicalPath = route.page === 'docs' && route.slug ? `/docs/${route.slug}` : '/';
+    const canonicalHref = `${base}${canonicalPath}`;
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) {
+      canonicalEl.setAttribute('href', canonicalHref);
+    }
+    const ogUrlEl = document.querySelector('meta[property="og:url"]');
+    if (ogUrlEl) {
+      ogUrlEl.setAttribute('content', canonicalHref);
+    }
+  }, [route]);
+
   const navigate = useCallback((to: string) => {
     if (typeof window === 'undefined') return;
     const url = new URL(to, window.location.origin);

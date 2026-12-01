@@ -93,6 +93,11 @@ describe('tauri-easy-updater Web Portal', () => {
     const hits = searchDocs('Ed25519', 'en');
     expect(hits.length).toBeGreaterThan(0);
 
+    // Regression: snake_case identifiers from prose and code blocks must stay searchable
+    expect(searchDocs('lock_config', 'en').length).toBeGreaterThan(0);
+    expect(searchDocs('lock_config', 'es').length).toBeGreaterThan(0);
+    expect(searchDocs('CHECKSUM_MISMATCH', 'es').length).toBeGreaterThan(0);
+
     fireEvent.keyDown(window, { key: 'Enter' });
 
     expect(window.location.pathname).toMatch(/^\/docs\//);
