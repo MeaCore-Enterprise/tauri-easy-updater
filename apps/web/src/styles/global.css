@@ -1761,6 +1761,59 @@ select {
   color: var(--text-muted);
 }
 
+.footer-bottom-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.privacy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.privacy-badge:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.privacy-shell {
+  padding-top: 48px;
+  padding-bottom: 84px;
+}
+
+.privacy-article {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.privacy-meta {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 24px !important;
+}
+
+.privacy-actions {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 /* ==========================================================================
    PrismJS Editorial Syntax Tokens
    ========================================================================== */

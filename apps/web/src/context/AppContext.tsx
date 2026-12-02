@@ -4,13 +4,16 @@ import { UI_COPY } from '../i18n/ui';
 import type { Locale, ThemeMode, UiDictionary } from '../i18n/ui';
 
 export interface AppRoute {
-  page: 'landing' | 'docs';
+  page: 'landing' | 'docs' | 'privacy';
   slug?: string;
   hash?: string;
 }
 
 function parsePathname(pathname: string, hash: string): AppRoute {
   const normalized = pathname.replace(/\/+$/, '') || '/';
+  if (normalized === '/privacy') {
+    return { page: 'privacy', hash };
+  }
   if (normalized === '/docs') {
     return { page: 'docs', slug: 'getting-started', hash };
   }
@@ -114,7 +117,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const base = 'https://tauri-easy-updater.pages.dev';
-    const canonicalPath = route.page === 'docs' && route.slug ? `/docs/${route.slug}` : '/';
+    const canonicalPath =
+      route.page === 'privacy'
+        ? '/privacy'
+        : route.page === 'docs' && route.slug
+          ? `/docs/${route.slug}`
+          : '/';
     const canonicalHref = `${base}${canonicalPath}`;
     const canonicalEl = document.querySelector('link[rel="canonical"]');
     if (canonicalEl) {
@@ -123,15 +131,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const ogUrlEl = document.querySelector('meta[property="og:url"]');
     if (ogUrlEl) {
       ogUrlEl.setAttribute('content', canonicalHref);
-    }
-
-    const w = window as unknown as { dataLayer?: Array<Record<string, unknown>> };
-    if (Array.isArray(w.dataLayer)) {
-      w.dataLayer.push({
-        event: 'page_view',
-        page_path: canonicalPath,
-        page_location: canonicalHref,
-      });
     }
   }, [route]);
 

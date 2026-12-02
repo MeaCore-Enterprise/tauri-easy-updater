@@ -137,4 +137,30 @@ describe('tauri-easy-updater Web Portal', () => {
     });
     expect(viewport.textContent).toMatch(/ready|Install now|Verifying/i);
   });
+
+  it('navigates to /privacy in EN and ES with Chilean Ley 21.719 / GDPR disclosures and sets zero cookies', () => {
+    render(<App />);
+
+    const badge = document.getElementById('footer-privacy-badge');
+    expect(badge).not.toBeNull();
+    fireEvent.click(badge!);
+
+    expect(window.location.pathname).toBe('/privacy');
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Privacy & Zero-Cookie Policy/i }),
+    ).toBeTruthy();
+    expect(document.body.textContent).toContain('keylertamayo@gmail.com');
+    expect(document.body.textContent).toContain('Law N° 21.719');
+
+    fireEvent.click(screen.getByRole('button', { name: 'ES' }));
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Política de Privacidad y Uso de Almacenamiento Local/i,
+      }),
+    ).toBeTruthy();
+    expect(document.body.textContent).toContain('Ley N° 21.719');
+    expect(document.body.textContent).toContain('teu-theme');
+    expect(document.cookie).toBe('');
+  });
 });

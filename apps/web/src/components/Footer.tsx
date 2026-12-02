@@ -120,13 +120,29 @@ export function Footer() {
                   CHANGELOG.md
                 </a>
               </li>
+              <li>
+                <a href="/privacy" onClick={handleLink('/privacy')}>
+                  {t.footer.privacyLink}
+                </a>
+              </li>
             </ul>
           </div>
         </div>
 
         <div className="footer-bottom">
           <span>{t.footer.licenseNote}</span>
-          <span>v1.0.0</span>
+          <div className="footer-bottom-right">
+            <a
+              id="footer-privacy-badge"
+              href="/privacy"
+              className="privacy-badge"
+              onClick={handleLink('/privacy')}
+            >
+              <span className="dot-verified" aria-hidden="true" />
+              <span>{t.footer.privacyBadge}</span>
+            </a>
+            <span>v1.0.0</span>
+          </div>
         </div>
       </div>
     </footer>

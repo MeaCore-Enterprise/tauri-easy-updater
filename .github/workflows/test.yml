@@ -45,9 +45,11 @@ jobs:
       - name: Verify Cloudflare Pages static bundle
         run: |
           set -euo pipefail
-          for f in index.html _headers _redirects logo.svg favicon.svg og-image.png theme-init.js robots.txt sitemap.xml; do
+          for f in index.html _headers _redirects logo.svg favicon.svg og-image.png theme-init.js robots.txt sitemap.xml google6a91039a10ab74cb.html; do
             test -s "apps/web/dist/$f" || { echo "Missing or empty apps/web/dist/$f"; exit 1; }
           done
+          test ! -e "apps/web/dist/gtm-init.js" || { echo "Unexpected gtm-init.js in dist"; exit 1; }
+          ! grep -qi "googletagmanager" apps/web/dist/index.html || { echo "Unexpected GTM script in index.html"; exit 1; }
 
       - name: Security audit (high & critical)
         run: pnpm audit --audit-level=high

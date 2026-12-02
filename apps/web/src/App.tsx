@@ -4,6 +4,7 @@ import { SearchModal } from './components/SearchModal';
 import { AppProvider, useApp } from './context/AppContext';
 import { DocsPage } from './pages/DocsPage';
 import { LandingPage } from './pages/LandingPage';
+import { PrivacyPage } from './pages/PrivacyPage';
 
 function AppShell() {
   const { route, t } = useApp();
@@ -15,7 +16,9 @@ function AppShell() {
       </a>
       <Navbar />
       <main id="main-content">
-        {route.page === 'docs' ? (
+        {route.page === 'privacy' ? (
+          <PrivacyPage />
+        ) : route.page === 'docs' ? (
           <DocsPage slug={route.slug ?? 'getting-started'} />
         ) : (
           <LandingPage />

@@ -140,6 +140,8 @@ export interface UiDictionary {
     documentation: string;
     packages: string;
     resources: string;
+    privacyLink: string;
+    privacyBadge: string;
     licenseNote: string;
   };
 }
@@ -366,6 +368,8 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
       documentation: 'Documentation',
       packages: 'Packages',
       resources: 'Resources',
+      privacyLink: 'Privacy & Zero Cookies',
+      privacyBadge: '0 cookies · Privacy first',
       licenseNote: 'MIT Licensed · Built by MeaCore Enterprise.',
     },
   },
@@ -590,6 +594,8 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
       documentation: 'Documentación',
       packages: 'Paquetes',
       resources: 'Recursos',
+      privacyLink: 'Privacidad y Cero Cookies',
+      privacyBadge: '0 cookies · Privacidad primero',
       licenseNote: 'Licencia MIT · Desarrollado por MeaCore Enterprise.',
     },
   },
