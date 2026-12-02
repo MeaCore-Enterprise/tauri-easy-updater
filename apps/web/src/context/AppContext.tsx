@@ -124,6 +124,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (ogUrlEl) {
       ogUrlEl.setAttribute('content', canonicalHref);
     }
+
+    const w = window as unknown as { dataLayer?: Array<Record<string, unknown>> };
+    if (Array.isArray(w.dataLayer)) {
+      w.dataLayer.push({
+        event: 'page_view',
+        page_path: canonicalPath,
+        page_location: canonicalHref,
+      });
+    }
   }, [route]);
 
   const navigate = useCallback((to: string) => {
