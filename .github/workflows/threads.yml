@@ -25,8 +25,13 @@ on:
         required: false
         default: ''
         type: string
+      topic_tag:
+        description: 'Optional Threads topic tag (1-50 chars, no periods or ampersands, e.g. Tauri or Rust)'
+        required: false
+        default: ''
+        type: string
       posts_json:
-        description: 'JSON array of posts for publish_thread: [{"text":"...","image_url":"..."},{"text":"..."}]'
+        description: 'JSON array of posts for publish_thread: [{"text":"...","image_url":"...","topic_tag":"..."}]'
         required: false
         default: ''
         type: string
@@ -61,6 +66,7 @@ jobs:
           THREADS_MODE: ${{ inputs.mode }}
           THREADS_TEXT: ${{ inputs.text }}
           THREADS_IMAGE_URL: ${{ inputs.image_url }}
+          THREADS_TOPIC_TAG: ${{ inputs.topic_tag }}
           THREADS_POSTS_JSON: ${{ inputs.posts_json }}
           THREADS_REPLY_TO_ID: ${{ inputs.reply_to_id }}
           THREADS_DRY_RUN: ${{ inputs.dry_run }}

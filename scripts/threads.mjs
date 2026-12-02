@@ -1,24 +1,29 @@
 #!/usr/bin/env node
 /**
  * Official Meta Threads Graph API v1.0 helper for MeaCore Enterprise.
- * Supports: verify | publish_post | publish_thread | list_replies | reply
+ * Supports: verify | publish_post | publish_thread | list_replies | monitor | reply
  *
  * Security:
  * - Reads THREADS_ACCESS_TOKEN strictly from environment (never logged).
  * - Sends token via Authorization: Bearer header instead of query strings.
- * - Validates 500-character Threads limit and HTTPS image URLs before posting.
+ * - Validates 500 UTF-8 byte Threads limit, topic_tag constraints (1-50 chars, no '.' or '&'),
+ *   max 5 unique links per post, and HTTPS image URLs before posting.
  */
 
 import { appendFileSync } from 'node:fs';
 
 const API_BASE = 'https://graph.threads.net/v1.0';
-const MAX_POST_CHARS = 500;
+const MAX_POST_BYTES = 500;
+const MAX_TOPIC_TAG_CHARS = 50;
+const MAX_LINKS_PER_POST = 5;
 
 const token = (process.env.THREADS_ACCESS_TOKEN ?? '').trim();
 const mode = (process.env.THREADS_MODE ?? 'verify').trim();
 const dryRun = (process.env.THREADS_DRY_RUN ?? 'false').toLowerCase() === 'true';
+const offlineDryRunAllowed =
+  dryRun && ['publish_post', 'reply', 'publish_thread'].includes(mode);
 
-if (!token) {
+if (!token && !offlineDryRunAllowed) {
   console.error('ERROR: THREADS_ACCESS_TOKEN environment variable is missing or empty.');
   process.exit(1);
 }
@@ -83,10 +88,37 @@ function validatePostText(text, label = 'Post') {
   if (!cleaned) {
     throw new Error(`${label} text cannot be empty.`);
   }
+  const byteLen = Buffer.byteLength(cleaned, 'utf8');
   const charLen = [...cleaned].length;
-  if (charLen > MAX_POST_CHARS) {
+  if (byteLen > MAX_POST_BYTES) {
     throw new Error(
-      `${label} exceeds Threads ${MAX_POST_CHARS}-character limit (got ${charLen} chars).`,
+      `${label} exceeds Threads ${MAX_POST_BYTES}-byte UTF-8 limit (got ${byteLen} bytes / ${charLen} chars).`,
+    );
+  }
+  const links = new Set(cleaned.match(/https?:\/\/[^\s<>()]+/gi) ?? []);
+  if (links.size > MAX_LINKS_PER_POST) {
+    throw new Error(
+      `${label} exceeds Threads limit of ${MAX_LINKS_PER_POST} unique links per post (got ${links.size}).`,
+    );
+  }
+  return cleaned;
+}
+
+function validateTopicTag(tag, label = 'Post') {
+  const cleaned = (tag ?? '').trim().replace(/^#+/, '').trim();
+  if (!cleaned) return '';
+  if (/[\r\n]/.test(cleaned)) {
+    throw new Error(`${label} topic_tag cannot contain line breaks.`);
+  }
+  const charLen = [...cleaned].length;
+  if (charLen > MAX_TOPIC_TAG_CHARS) {
+    throw new Error(
+      `${label} topic_tag exceeds Threads ${MAX_TOPIC_TAG_CHARS}-character limit (got ${charLen} chars).`,
+    );
+  }
+  if (/[.&]/.test(cleaned)) {
+    throw new Error(
+      `${label} topic_tag cannot contain periods (.) or ampersands (&): "${cleaned}".`,
     );
   }
   return cleaned;
@@ -131,13 +163,18 @@ async function waitForContainerReady(containerId) {
   throw new Error(`Timed out waiting for Threads media container ${containerId} to finish.`);
 }
 
-async function createAndPublish({ userId, text, imageUrl, replyToId, label }) {
+async function createAndPublish({ userId, text, imageUrl, replyToId, topicTag, label }) {
   const validText = validatePostText(text, label);
   const validImage = validateImageUrl(imageUrl);
+  const validTopicTag = validateTopicTag(topicTag, label);
 
   if (dryRun) {
-    console.log(`[dry-run] ${label} (${[...validText].length}/${MAX_POST_CHARS} chars)`);
+    const byteLen = Buffer.byteLength(validText, 'utf8');
+    console.log(
+      `[dry-run] ${label} (${byteLen}/${MAX_POST_BYTES} UTF-8 bytes, ${[...validText].length} chars)`,
+    );
     if (validImage) console.log(`[dry-run]   image_url: ${validImage}`);
+    if (validTopicTag) console.log(`[dry-run]   topic_tag: ${validTopicTag}`);
     if (replyToId) console.log(`[dry-run]   reply_to_id: ${replyToId}`);
     console.log(`[dry-run]   text:\n${validText}\n`);
     return { id: `dry-run-${Date.now()}`, permalink: '(dry-run)' };
@@ -149,6 +186,9 @@ async function createAndPublish({ userId, text, imageUrl, replyToId, label }) {
   };
   if (validImage) {
     form.image_url = validImage;
+  }
+  if (validTopicTag) {
+    form.topic_tag = validTopicTag;
   }
   if (replyToId) {
     form.reply_to_id = replyToId;
@@ -214,16 +254,18 @@ async function runVerify() {
 }
 
 async function runPublishPost() {
-  const me = await getProfile();
+  const me = dryRun ? { id: 'dry-run-user', username: 'dry-run' } : await getProfile();
   const text = process.env.THREADS_TEXT ?? '';
   const imageUrl = process.env.THREADS_IMAGE_URL ?? '';
   const replyToId = (process.env.THREADS_REPLY_TO_ID ?? '').trim();
+  const topicTag = process.env.THREADS_TOPIC_TAG ?? '';
 
   const res = await createAndPublish({
     userId: me.id,
     text,
     imageUrl,
     replyToId,
+    topicTag,
     label: replyToId ? 'Reply' : 'Post',
   });
 
@@ -234,8 +276,9 @@ async function runPublishPost() {
 }
 
 async function runPublishThread() {
-  const me = await getProfile();
+  const me = dryRun ? { id: 'dry-run-user', username: 'dry-run' } : await getProfile();
   const rawJson = (process.env.THREADS_POSTS_JSON ?? '').trim();
+  const defaultTopicTag = process.env.THREADS_TOPIC_TAG ?? '';
   if (!rawJson) {
     throw new Error('THREADS_POSTS_JSON is required for publish_thread mode.');
   }
@@ -254,9 +297,11 @@ async function runPublishThread() {
   // Pre-validate every post before publishing the first one
   const normalized = posts.map((entry, idx) => {
     const item = typeof entry === 'string' ? { text: entry } : entry;
+    const label = `Thread post #${idx + 1}`;
     return {
-      text: validatePostText(item?.text, `Thread post #${idx + 1}`),
+      text: validatePostText(item?.text, label),
       imageUrl: validateImageUrl(item?.image_url ?? ''),
+      topicTag: validateTopicTag(item?.topic_tag ?? (idx === 0 ? defaultTopicTag : ''), label),
     };
   });
 
@@ -270,6 +315,7 @@ async function runPublishThread() {
       text: item.text,
       imageUrl: item.imageUrl,
       replyToId: previousId,
+      topicTag: item.topicTag,
       label: `Thread post #${i + 1}/${normalized.length}`,
     });
     previousId = res.id;
@@ -316,7 +362,7 @@ async function runListReplies() {
 async function runMonitor() {
   const me = await getProfile();
   const recent = await threadsRequest(`/${me.id}/threads`, {
-    query: { fields: 'id,text,timestamp,permalink,media_type', limit: 10 },
+    query: { fields: 'id,text,topic_tag,timestamp,permalink,media_type', limit: 10 },
   });
 
   const items = recent?.data ?? [];
@@ -390,12 +436,13 @@ async function runMonitor() {
     }
 
     const preview = (post.text ?? '').replace(/\s+/g, ' ').slice(0, 72);
+    const topicLabel = post.topic_tag ? ` | topic="${post.topic_tag}"` : '';
     const metricLine = metrics
       ? `views=${metrics.views ?? 0} likes=${metrics.likes ?? 0} replies=${metrics.replies ?? 0} reposts=${metrics.reposts ?? 0} quotes=${metrics.quotes ?? 0} shares=${metrics.shares ?? 0}`
       : 'insights=requires threads_manage_insights';
 
     console.log(
-      `\nPOST ${post.id} | ${post.permalink ?? ''}\n  "${preview}..."\n  ${metricLine} | external_replies=${postExternalReplies.length}`,
+      `\nPOST ${post.id} | ${post.permalink ?? ''}${topicLabel}\n  "${preview}..."\n  ${metricLine} | external_replies=${postExternalReplies.length}`,
     );
 
     summaryRows.push(
